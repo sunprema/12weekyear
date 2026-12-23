@@ -138,12 +138,49 @@ function norm(s) {
   if (out.cycle && !out.cycle.reviews) out.cycle.reviews = {};
   return out;
 }
-function load() {
-  try { const r = localStorage.getItem(KEY); if (r) { const s = JSON.parse(r); if (valid(s)) return norm(s); } } catch (e) { saveOk = false; }
-  return blank();
+// Data lives in IndexedDB (database "12wy", store "kv", key "state").
+// localStorage is only read to carry over data from the first version, and used as a fallback where IndexedDB is unavailable.
+let db = null, S = blank();
+function idbOpen() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('12wy', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+    r.onblocked = () => rej(new Error('blocked'));
+  });
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); saveOk = true; } catch (e) { saveOk = false; } }
-let S = load();
+function idbGet() {
+  return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get('state'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+}
+function readLocal() {
+  try { const r = localStorage.getItem(KEY); if (r) { const s = JSON.parse(r); if (valid(s)) return norm(s); } } catch (e) {}
+  return null;
+}
+function setOk(ok) { if (ok !== saveOk) { saveOk = ok; render(); } }
+function save(after) {
+  if (db) {
+    try {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(JSON.parse(JSON.stringify(S)), 'state');
+      tx.oncomplete = () => { setOk(true); if (after) after(); };
+      tx.onerror = tx.onabort = () => setOk(false);
+      return;
+    } catch (e) {}
+  }
+  try { localStorage.setItem(KEY, JSON.stringify(S)); saveOk = true; } catch (e) { saveOk = false; }
+}
+function askPersist() { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {} }
+async function boot() {
+  try {
+    db = await idbOpen();
+    const s = await idbGet();
+    if (valid(s)) S = norm(s);
+    else { const old = readLocal(); if (old) { S = old; save(() => { try { localStorage.removeItem(KEY); } catch (e) {} }); } }
+  } catch (e) { db = null; const old = readLocal(); if (old) S = old; }
+  render();
+  if (S.cycle) askPersist();
+}
 
 // ---------- helpers ----------
 const $ = (s) => document.querySelector(s);
@@ -344,7 +381,7 @@ function confirmDlg(title, msg, label, fn) {
 function chips() { let h = ''; for (let w = 1; w <= 12; w++) h += `<button type="button" data-act="pick" data-week="${w}" aria-pressed="${ui.pick.has(w)}" aria-label="Week ${w}">${w}</button>`; return h; }
 function backupDlg(msg) {
   const embedded = window.top !== window.self;
-  openDlg(`<div class="body"><h2>Backup and restore</h2><p class="mute">Your data lives only in this browser on this device. Save a backup now and then.</p>
+  openDlg(`<div class="body"><h2>Backup and restore</h2><p class="mute">Your data is stored on this device only. Save a backup now and then.</p>
 <div class="field"><label for="b-out">Backup</label><textarea id="b-out" rows="3" readonly>${esc(JSON.stringify(S))}</textarea></div>
 <div class="btns"><button class="ghost" data-act="copyBackup">Copy</button>${embedded ? '' : '<button class="ghost" data-act="dlBackup">Download file</button>'}</div>
 <p class="err" id="b-msg" role="status">${msg || ''}</p>
@@ -399,7 +436,7 @@ const A = {
   createCycle() {
     const v = $('#p-start').value; if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
     S.cycle = { id: uid(), start: v, goals: [], items: [], reviews: {} };
-    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+    askPersist();
     save(); if (location.hash === '#plan') render(); else location.hash = 'plan';
   },
   addGoal() { const el = $('#g-new'), name = el.value.trim(); if (!name) { el.focus(); return; } S.cycle.goals.push({ id: uid(), name }); commit(); },
@@ -438,7 +475,7 @@ document.addEventListener('input', (e) => { const el = e.target.closest('[data-i
 document.addEventListener('change', (e) => { const el = e.target.closest('[data-in="file"]'); if (el) IN.file(el); });
 document.addEventListener('submit', (e) => { e.preventDefault(); const k = e.target.dataset.submit; if (A[k]) A[k](e.target); });
 addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
-render();
+boot();
 try { if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window.self) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 </script>
 </body>
