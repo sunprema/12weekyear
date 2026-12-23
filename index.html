@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 Week Year</title>
+<meta name="claude:search" content="A personal planner app that treats 12 weeks as a year. You set a cycle with goals and weekly tactics, tick tactics off each week, see an execution score against an 85% target, view a 12-week grid and summary, and do a weekly review. Light, phone-sized layout with a bottom tab bar; a goal tracker and habit scorecard.">
+<meta name="theme-color" content="#16181D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#F5F5F2;--card:#FFFFFF;--ink:#16181D;--mute:#5C6068;--line:#E4E4DE;--edge:#C4C4BC;--accent:#C2410C;--on:#FFFFFF;--hero:#16181D;--heroMute:#B8BBC2;--heroTrack:#3A3D45;--bar:#F08A4B;--good:#1B6B45;--goodBg:#D5EBDD;--goodInk:#14532D;--warnBg:#FBE3CF;--warnInk:#7A3209;--track:#ECECE7;--seg:#D9D9D3}
+@media (prefers-color-scheme:dark){:root{--bg:#101114;--card:#1B1D22;--ink:#F2F2EF;--mute:#A4A8B0;--line:#2C2F36;--edge:#4A4E57;--accent:#F08A4B;--on:#16181D;--hero:#25282F;--good:#4CC38A;--goodBg:#173A2A;--goodInk:#BFE8D2;--warnBg:#45260F;--warnInk:#F7C9A3;--track:#2C2F36;--seg:#3A3D45}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+h2{margin:0;font-size:15px;font-weight:700}
+p{margin:0}
+main{max-width:480px;margin:0 auto;padding:24px 20px 96px;display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.mute{color:var(--mute);font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.head>div:first-child{display:flex;flex-direction:column;gap:4px;min-width:0}
+.step{display:flex;gap:4px}
+.step button{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center}
+.step button:disabled{opacity:.35;cursor:default}
+.seg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.seg i{height:6px;border-radius:3px;background:var(--seg)}
+.seg i.d{background:var(--ink)}.seg i.c{background:var(--accent)}.seg i.s{outline:2px solid var(--ink);outline-offset:1px}
+.hero{background:var(--hero);color:#fff;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.hero .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.hero small{display:block;font-size:13px;color:var(--heroMute)}
+.hero .big{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.hero .side{text-align:right;font-size:13px;color:var(--heroMute)}
+.hero .side b{display:block;color:#fff;font-weight:600}
+.hero .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.meter{position:relative;height:8px;border-radius:4px;background:var(--heroTrack)}
+.meter i{display:block;height:8px;border-radius:4px;background:var(--bar);max-width:100%}
+.meter u{position:absolute;left:85%;top:-4px;width:2px;height:16px;background:#fff}
+.blk{display:flex;flex-direction:column;gap:8px}
+.card{background:var(--card);border-radius:14px}
+.pad{padding:14px;display:flex;flex-direction:column;gap:10px}
+.it{display:flex;align-items:center;min-height:48px;padding-right:14px;border-bottom:1px solid var(--line)}
+.chk{flex:none;width:48px;height:48px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
+.chk span{width:24px;height:24px;border-radius:12px;border:2px solid var(--mute);display:flex;align-items:center;justify-content:center}
+.done .chk span{background:var(--good);border-color:var(--good)}
+.chk svg{stroke:var(--card)}
+.ttl{flex:1;min-width:0;min-height:48px;padding:8px 8px 8px 0;border:0;background:none;text-align:left;font-size:15px;overflow-wrap:anywhere}
+.done .ttl{color:var(--mute);text-decoration:line-through}
+.tag{flex:none;font-size:12px;color:var(--mute)}
+.add{width:100%;min-height:48px;padding:0 14px;border:0;background:none;text-align:left;font-weight:600;color:var(--accent)}
+.pri,.ghost{min-height:48px;padding:0 18px;border-radius:14px;font-weight:700;border:1px solid transparent;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.pri{background:var(--accent);color:var(--on)}
+.ghost{background:var(--card);border-color:var(--edge);color:var(--ink)}
+.wide{width:100%}
+.sm{min-height:44px;padding:0 12px;border-radius:10px;font-size:13px}
+.dark{background:var(--ink);color:var(--bg)}
+.link{min-height:44px;padding:0 8px;border:0;background:none;color:var(--accent);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wk{height:60px;border-radius:12px;padding:8px 10px;border:1.5px dashed var(--edge);background:none;display:flex;flex-direction:column;justify-content:space-between;text-align:left;color:var(--mute)}
+.wk b{font-size:12px;font-weight:600}.wk span{font-size:17px;font-weight:700;line-height:1}
+.wk.hit{background:var(--goodBg);color:var(--goodInk);border:0}
+.wk.miss{background:var(--warnBg);color:var(--warnInk);border:0}
+.wk.none{border-style:solid}
+.wk.now{background:var(--ink);color:var(--bg);border:0}
+.wk.fut span{font-size:12px;font-weight:500}
+.prog{height:6px;border-radius:3px;background:var(--track)}
+.prog i{display:block;height:6px;border-radius:3px;background:var(--ink)}
+label,.lbl{font-size:15px;font-weight:700}
+input[type=text],input[type=date],textarea{width:100%;min-height:48px;border:1px solid var(--edge);border-radius:12px;background:var(--card);padding:12px 14px;font-size:16px}
+textarea{resize:vertical;display:block}
+.field{display:flex;flex-direction:column;gap:8px}
+.inline{display:flex;gap:8px}.inline input{flex:1;min-width:0}
+.miss-row{display:flex;align-items:center;gap:8px;min-height:60px;padding:6px 8px 6px 14px;border-bottom:1px solid var(--line)}
+.miss-row>div{flex:1;min-width:0}
+.card>:last-child{border-bottom:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.note{background:var(--warnBg);color:var(--warnInk);border-radius:12px;padding:10px 14px;font-size:13px}
+.x{flex:none;width:44px;height:44px;border:0;background:none;color:var(--mute);display:flex;align-items:center;justify-content:center}
+.chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.chips button{height:44px;border-radius:10px;border:1px solid var(--edge);background:none;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.err{color:var(--accent);font-size:13px;font-weight:600;min-height:18px}
+dialog{border:0;border-radius:18px;padding:20px;width:min(92vw,420px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog form,dialog .body{display:flex;flex-direction:column;gap:12px}
+nav{position:fixed;left:0;right:0;bottom:0;height:64px;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;text-decoration:none;color:var(--mute)}
+nav a[aria-current]{color:var(--accent)}
+.bars{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:92px}
+.bars::after{content:'';position:absolute;left:0;right:0;bottom:61px;border-top:1.5px dashed var(--mute)}
+.bc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;font-size:11px;font-weight:600;color:var(--mute)}
+.bc span{position:relative;z-index:1;background:var(--card);padding:0 2px;border-radius:3px}
+.bc i{width:100%;border-radius:3px 3px 0 0;background:var(--seg)}
+.bc i.hit{background:var(--good)}.bc i.miss{background:var(--bar)}.bc i.now{background:var(--ink)}.bc i.stub{height:2px}
+.barl{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;text-align:center;font-size:11px;color:var(--mute)}
+.cur{color:var(--accent);font-weight:700}
+.mx{display:grid;grid-template-columns:minmax(0,1fr) repeat(12,15px);gap:2px;align-items:center;min-height:34px}
+.mx.hd{min-height:20px;font-size:11px;color:var(--mute);text-align:center}
+.mt{font-size:13px;line-height:1.25;padding-right:6px;overflow-wrap:anywhere}
+.mt small{display:block;font-size:12px;color:var(--mute)}
+.mg{font-size:13px;font-weight:700;padding-top:8px;border-top:1px solid var(--line)}
+.c{height:15px;border-radius:4px}
+.c.d{background:var(--good)}.c.m{background:var(--warnBg);box-shadow:inset 0 0 0 1.5px var(--warnInk)}.c.p{background:var(--seg)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:5px}.legend .c{width:15px;display:inline-block}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav" aria-label="Main" hidden>
+<a href="#week" data-tab="week"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6.5h7M11 12.5h7M11 18.5h7"/></svg>Week</a>
+<a href="#cycle" data-tab="cycle"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="4" height="4" rx="1"/><rect x="9" y="4" width="4" height="4" rx="1"/><rect x="15" y="4" width="4" height="4" rx="1"/><rect x="3" y="10" width="4" height="4" rx="1"/><rect x="9" y="10" width="4" height="4" rx="1"/><rect x="15" y="10" width="4" height="4" rx="1"/><rect x="3" y="16" width="4" height="4" rx="1"/><rect x="9" y="16" width="4" height="4" rx="1"/><rect x="15" y="16" width="4" height="4" rx="1"/></svg>Cycle</a>
+<a href="#summary" data-tab="summary"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="16" height="14" rx="2"/><path d="M3 9h16M3 13.5h16M9 9v9"/></svg>Summary</a>
+<a href="#review" data-tab="review"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 18V11M9 18V5M14 18v-9M19 18v-5"/></svg>Review</a>
+</nav>
+<dialog id="dlg"></dialog>
+<script>
+// ---------- storage ----------
+const KEY = 'twy.v1';
+let saveOk = true;
+function blank() { return { v: 1, cycle: null, archive: [] }; }
+function valid(s) {
+  if (!s || typeof s !== 'object' || !Array.isArray(s.archive ?? [])) return false;
+  const c = s.cycle;
+  if (c == null) return true;
+  return typeof c.start === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(c.start) && Array.isArray(c.goals) && Array.isArray(c.items);
+}
+function norm(s) {
+  const out = { v: 1, cycle: s.cycle || null, archive: s.archive || [] };
+  if (out.cycle && !out.cycle.reviews) out.cycle.reviews = {};
+  return out;
+}
+function load() {
+  try { const r = localStorage.getItem(KEY); if (r) { const s = JSON.parse(r); if (valid(s)) return norm(s); } } catch (e) { saveOk = false; }
+  return blank();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); saveOk = true; } catch (e) { saveOk = false; } }
+let S = load();
+
+// ---------- helpers ----------
+const $ = (s) => document.querySelector(s);
+const app = $('#app'), nav = $('#nav'), dlg = $('#dlg');
+const ui = { w: null, rw: null, pick: new Set(), ctx: null, onYes: null };
+const TARGET = 0.85;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
+const pd = (str) => { const [y, m, d] = str.split('-').map(Number); return new Date(y, m - 1, d); };
+const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const dayDiff = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
+const MF = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+const LF = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+const range = (a, b) => a.getMonth() === b.getMonth() ? MF.format(a) + ' – ' + b.getDate() : MF.format(a) + ' – ' + MF.format(b);
+const clampW = (n) => Math.min(12, Math.max(1, n));
+const wkStart = (c, w) => addDays(pd(c.start), 7 * (w - 1));
+const wkRange = (c, w) => range(wkStart(c, w), addDays(wkStart(c, w), 6));
+const curWeek = (c) => Math.floor(dayDiff(pd(c.start), today()) / 7) + 1;
+function sc(c, w) {
+  const items = c.items.filter((i) => i.week === w);
+  const done = items.filter((i) => i.done).length;
+  return { items, done, total: items.length, pct: items.length ? Math.round(done / items.length * 100) : null, need: Math.max(0, Math.ceil(TARGET * items.length) - done) };
+}
+function avgScore(c) {
+  const last = Math.min(12, curWeek(c) - 1); let sum = 0, n = 0;
+  for (let w = 1; w <= last; w++) { const s = sc(c, w); if (s.pct !== null) { sum += s.pct; n++; } }
+  return n ? Math.round(sum / n) : null;
+}
+function nextMonday() { const t = today(); const add = (8 - t.getDay()) % 7; return addDays(t, t.getDay() === 1 ? 0 : add); }
+const item = (id) => S.cycle.items.find((i) => i.id === id);
+function commit() { save(); render(); }
+const CHECK = '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.5 2.5 4.5-5.5"/></svg>';
+const LEFT = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4L6 9l5 5"/></svg>';
+const RIGHT = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l5 5-5 5"/></svg>';
+const CROSS = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+
+function hero(s, status) {
+  const pct = s.pct === null ? '–' : s.pct + '%';
+  return `<div class="hero"><div class="top"><div><small>Execution score</small><div class="big">${pct}</div></div>
+<div class="side">${s.total ? s.done + ' of ' + s.total + ' tactics done' : ''}<b>${status}</b></div></div>
+<div class="meter" role="img" aria-label="Score ${pct}, target 85%"><i style="width:${s.pct || 0}%"></i><u></u></div></div>`;
+}
+function stepper(w, act) {
+  return `<div class="step"><button data-act="${act}" data-d="-1" aria-label="Previous week" ${w <= 1 ? 'disabled' : ''}>${LEFT}</button><button data-act="${act}" data-d="1" aria-label="Next week" ${w >= 12 ? 'disabled' : ''}>${RIGHT}</button></div>`;
+}
+
+// ---------- views ----------
+function vWeek() {
+  const c = S.cycle, cw = curWeek(c), w = ui.w || clampW(cw), s = sc(c, w);
+  let note = '';
+  if (cw < 1) note = 'Your cycle starts ' + LF.format(pd(c.start)) + '. Plan your first week now.';
+  else if (cw === 13) note = 'Review week: look back on the cycle and plan the next one.';
+  else if (cw > 13) note = 'This cycle has ended. Start a new one from the Cycle tab.';
+  const tag = w === cw ? '' : (w < cw ? ' · past' : ' · upcoming');
+  let segs = '';
+  for (let n = 1; n <= 12; n++) segs += `<i class="${n < cw ? 'd' : n === cw ? 'c' : ''}${n === w && w !== cw ? ' s' : ''}"></i>`;
+  const status = !s.total ? 'No tactics planned' : s.need > 0 ? s.need + ' more to hit 85%' : 'On target';
+  const row = (i) => `<div class="it${i.done ? ' done' : ''}"><button class="chk" data-act="toggle" data-id="${i.id}" aria-pressed="${!!i.done}" aria-label="${esc(i.title)}: ${i.done ? 'done' : 'not done'}"><span>${i.done ? CHECK : ''}</span></button><button class="ttl" data-act="editItem" data-id="${i.id}">${esc(i.title)}</button><span class="tag">${i.moved ? 'Moved' : i.dropped ? 'Dropped' : i.from ? 'From W' + i.from : ''}</span></div>`;
+  const goals = c.goals.length ? c.goals.map((g) => {
+    const it = s.items.filter((i) => i.goalId === g.id), d = it.filter((i) => i.done).length;
+    return `<section class="blk"><div class="row"><h2>${esc(g.name)}</h2><span class="mute">${it.length ? d + ' of ' + it.length : ''}</span></div>
+<div class="card">${it.map(row).join('')}<button class="add" data-act="addTactic" data-goal="${g.id}" data-week="${w}">+ Add tactic</button></div></section>`;
+  }).join('') : `<div class="card pad"><p>No goals yet. Add 1–3 goals and the weekly tactics that will get you there.</p><a class="pri" href="#plan">Add goals and tactics</a></div>`;
+  return `${note ? `<p class="note">${note}</p>` : ''}
+<div class="head"><div><div class="eyebrow">Week ${w} of 12${tag}</div><h1>${wkRange(c, w)}</h1></div>${stepper(w, 'stepWeek')}</div>
+<div class="seg" role="img" aria-label="Cycle progress">${segs}</div>
+${hero(s, status)}${goals}
+${w !== clampW(cw) ? '<button class="ghost wide" data-act="thisWeek">Back to the current week</button>' : ''}`;
+}
+
+function vCycle() {
+  const c = S.cycle, cw = curWeek(c), end = addDays(pd(c.start), 83), avg = avgScore(c);
+  const left = dayDiff(today(), end);
+  const first = cw < 1 ? ['Starts in', dayDiff(today(), pd(c.start)), 'days'] : ['Days left', Math.max(0, left), 'Review week ' + MF.format(addDays(end, 1))];
+  let cells = '';
+  for (let w = 1; w <= 12; w++) {
+    const s = sc(c, w); let cls = 'wk', val = '';
+    if (cw > w) { if (s.pct === null) { val = '–'; cls += ' none'; } else { val = s.pct + '%'; cls += s.pct >= 85 ? ' hit' : ' miss'; } }
+    else if (cw === w) { cls += ' now'; val = s.pct === null ? 'Now' : s.pct + '%'; }
+    else { cls += ' fut'; val = s.total ? s.total + ' planned' : ''; }
+    cells += `<button class="${cls}" data-act="goWeek" data-week="${w}" aria-label="Week ${w}${val ? ', ' + val : ''}"><b>W${w}${cw === w ? ' · now' : ''}</b><span>${val}</span></button>`;
+  }
+  const goals = c.goals.map((g) => {
+    const it = c.items.filter((i) => i.goalId === g.id), d = it.filter((i) => i.done).length;
+    return `<div class="card pad"><div style="font-size:16px;font-weight:700">${esc(g.name)}</div><div class="row mute"><span>Actions</span><span>${d} of ${it.length} tactics</span></div><div class="prog"><i style="width:${it.length ? Math.round(d / it.length * 100) : 0}%"></i></div></div>`;
+  }).join('');
+  const past = S.archive.length ? `<section class="blk"><h2>Past cycles</h2><div class="card">${S.archive.map((a) => `<div class="miss-row"><div>${esc(a.label)}<div class="mute">${a.done} of ${a.total} tactics</div></div><b>${a.avg === null ? '–' : a.avg + '%'}</b></div>`).join('')}</div></section>` : '';
+  return `<div class="head"><div><div class="eyebrow">Cycle of ${pd(c.start).getFullYear()}</div><h1>${range(pd(c.start), end)}</h1></div></div>
+<div class="hero"><div class="two"><div><small>${first[0]}</small><div class="big">${first[1]}</div><small>${first[2]}</small></div><div><small>Average score</small><div class="big">${avg === null ? '–' : avg + '%'}</div><small>Target 85%</small></div></div></div>
+${cw >= 13 ? '<div class="card pad"><h2>Cycle complete</h2><p class="mute">Celebrate, review what worked, then start your next 12 weeks.</p><button class="pri" data-act="newCycle">Start a new cycle</button></div>' : ''}
+<section class="blk"><h2>Weeks</h2><div class="grid">${cells}</div></section>
+<section class="blk"><h2>Goals</h2>${goals || '<p class="mute">No goals yet.</p>'}</section>
+<a class="ghost wide" href="#plan">Edit goals and tactics</a>
+<button class="ghost wide" data-act="backup">Backup and restore</button>
+${cw < 13 ? '<button class="link" data-act="newCycle">End this cycle and start a new one</button>' : ''}${past}`;
+}
+
+function vReview() {
+  const c = S.cycle, cw = curWeek(c), w = ui.rw || clampW(cw - 1), s = sc(c, w), r = c.reviews[w] || {};
+  const open = s.items.filter((i) => !i.done && !i.moved && !i.dropped);
+  const decided = s.items.filter((i) => !i.done && (i.moved || i.dropped));
+  const gname = (id) => { const g = c.goals.find((x) => x.id === id); return g ? esc(g.name) : ''; };
+  const status = !s.total ? 'No tactics planned' : s.need > 0 ? s.need + ' short of 85%' : 'Target hit';
+  const rows = open.map((i) => `<div class="miss-row"><div>${esc(i.title)}<div class="mute">${gname(i.goalId)}</div></div>${w < 12 ? `<button class="sm dark" style="border:0;font-weight:600" data-act="move" data-id="${i.id}">Move to W${w + 1}</button>` : ''}<button class="sm link" data-act="drop" data-id="${i.id}">Drop</button></div>`).join('')
+    + decided.map((i) => `<div class="miss-row"><div class="mute" style="font-size:15px">${esc(i.title)}</div><span class="tag">${i.moved ? 'Moved to W' + (w + 1) : 'Dropped'}</span><button class="sm link" data-act="undo" data-id="${i.id}">Undo</button></div>`).join('');
+  const next = w < 12 ? 'week ' + (w + 1) : 'the next cycle';
+  return `<div class="head"><div><div class="eyebrow">Week ${w}, ${wkRange(c, w)}${r.done ? ' · reviewed' : ''}</div><h1>Weekly review</h1></div>${stepper(w, 'stepReview')}</div>
+${w >= cw ? `<p class="note">${w === cw ? 'This week is still in progress.' : 'This week has not started yet.'}</p>` : ''}
+${hero(s, status)}
+<section class="blk"><div class="row"><h2>Missed tactics</h2><span class="mute">${open.length ? open.length + ' to decide' : ''}</span></div>
+${rows ? `<div class="card">${rows}</div>` : `<p class="mute">${s.total ? 'Nothing missed.' : 'Nothing was planned for this week.'}</p>`}</section>
+<div class="field"><label for="r-blocker">What got in the way?</label><textarea id="r-blocker" rows="3" data-in="note" data-k="blocker" data-w="${w}" placeholder="Be specific: which day, which tactic">${esc(r.blocker || '')}</textarea></div>
+<div class="field"><label for="r-change">One change for ${next}</label><input type="text" id="r-change" data-in="note" data-k="change" data-w="${w}" value="${esc(r.change || '')}" placeholder="e.g. Move the long run to Saturday morning"></div>
+<button class="pri wide" data-act="finishReview" data-week="${w}">${w < 12 ? 'Finish and plan week ' + (w + 1) : 'Finish review'}</button>`;
+}
+
+function weeksLabel(set) {
+  const a = [...set].sort((x, y) => x - y);
+  if (a.length === 1) return 'Week ' + a[0];
+  return a[a.length - 1] - a[0] === a.length - 1 ? 'Weeks ' + a[0] + '–' + a[a.length - 1] : 'Weeks ' + a.join(', ');
+}
+function seriesOf(c, g) {
+  const m = new Map();
+  c.items.filter((i) => i.goalId === g.id).forEach((i) => { const k = i.series || i.id; if (!m.has(k)) m.set(k, { k, title: i.title, weeks: new Set() }); m.get(k).weeks.add(i.week); });
+  return [...m.values()];
+}
+function vPlan() {
+  const c = S.cycle;
+  if (!c) {
+    const d = iso(nextMonday());
+    return `<div class="head"><div><div class="eyebrow">12 Week Year</div><h1>Start your 12 week year</h1></div></div>
+<p>Treat the next 12 weeks as a full year: a few goals, weekly tactics, and a score every week.</p>
+<form class="blk" data-submit="createCycle"><div class="field"><label for="p-start">First day of week 1</label><input type="date" id="p-start" value="${d}" required></div>
+<p class="mute">Mondays work best. The cycle runs 12 weeks, followed by a review week.</p>
+<button class="pri wide">Create cycle</button></form>
+<button class="ghost wide" data-act="backup">Restore from a backup</button>`;
+  }
+  const goals = c.goals.map((g) => `<div class="card"><div class="pad" style="padding-bottom:6px"><label class="sr" for="g-${g.id}">Goal name</label><div class="inline"><input type="text" id="g-${g.id}" value="${esc(g.name)}" maxlength="60" data-in="goalName" data-id="${g.id}"><button class="x" data-act="delGoal" data-id="${g.id}" aria-label="Delete goal ${esc(g.name)}">${CROSS}</button></div></div>
+${seriesOf(c, g).map((s) => `<div class="miss-row"><div>${esc(s.title)}<div class="mute">${weeksLabel(s.weeks)}</div></div><button class="x" data-act="delSeries" data-k="${s.k}" aria-label="Delete tactic ${esc(s.title)}">${CROSS}</button></div>`).join('')}
+<button class="add" data-act="addTactic" data-goal="${g.id}">+ Add tactic</button></div>`).join('');
+  return `<div class="head"><div><div class="eyebrow">Plan</div><h1>Goals and tactics</h1></div></div>
+<div class="field"><label for="p-start">First day of week 1</label><input type="date" id="p-start" value="${c.start}" data-in="start"></div>
+${goals}
+<form class="blk" data-submit="addGoal"><label for="g-new">${c.goals.length ? 'Add another goal' : 'Your first goal'}</label><div class="inline"><input type="text" id="g-new" maxlength="60" placeholder="e.g. Run a 10K" autocomplete="off"><button class="pri">Add</button></div>
+<p class="mute">The book suggests 1–3 goals per cycle.</p></form>
+<a class="ghost wide" href="#week">Done</a>`;
+}
+
+function vSummary() {
+  const c = S.cycle, cw = curWeek(c), end = addDays(pd(c.start), 83);
+  const total = c.items.length, done = c.items.filter((i) => i.done).length;
+  let hit = 0, past = 0, bars = '', labs = '';
+  for (let w = 1; w <= 12; w++) {
+    const s = sc(c, w), isPast = w < cw;
+    if (isPast && s.pct !== null) { past++; if (s.pct >= 85) hit++; }
+    const cls = w === cw ? 'now' : s.pct >= 85 ? 'hit' : 'miss';
+    bars += `<div class="bc">${w <= cw && s.pct !== null ? `<span>${s.pct}</span><i class="${cls}" style="height:${Math.max(2, Math.round(s.pct * 0.72))}px"></i>` : '<i class="stub"></i>'}</div>`;
+    labs += `<span class="${w === cw ? 'cur' : ''}">${w}</span>`;
+  }
+  const goals = c.goals.map((g) => {
+    const rows = seriesOf(c, g).map((s) => {
+      const its = c.items.filter((i) => (i.series || i.id) === s.k), d = its.filter((i) => i.done).length;
+      let cells = '';
+      for (let w = 1; w <= 12; w++) { const x = its.filter((i) => i.week === w); cells += `<i class="c ${!x.length ? 'n' : x.every((i) => i.done) ? 'd' : w < cw ? 'm' : 'p'}"></i>`; }
+      return `<div class="mx" role="img" aria-label="${esc(s.title)}: ${d} of ${its.length} done"><div class="mt">${esc(s.title)}<small>${d} of ${its.length}</small></div>${cells}</div>`;
+    }).join('');
+    return `<div class="mg">${esc(g.name)}</div>${rows || '<p class="mute">No tactics yet.</p>'}`;
+  }).join('');
+  let notes = '';
+  for (let w = 1; w <= 12; w++) { const r = c.reviews[w]; if (r && (r.blocker || r.change)) notes += `<div class="miss-row" style="align-items:flex-start;padding:12px 14px"><b style="flex:none;width:34px">W${w}</b><div>${esc(r.blocker || '')}${r.change ? `<div class="mute">Change: ${esc(r.change)}</div>` : ''}</div></div>`; }
+  return `<div class="head"><div><div class="eyebrow">12 week summary</div><h1>${range(pd(c.start), end)}</h1></div></div>
+<div class="hero"><div class="two"><div><small>Tactics done</small><div class="big">${total ? Math.round(done / total * 100) + '%' : '–'}</div><small>${done} of ${total} in the cycle</small></div><div><small>Weeks on target</small><div class="big">${past ? hit + ' of ' + past : '–'}</div><small>85% or higher</small></div></div></div>
+<section class="blk"><div class="row"><h2>Score by week</h2><span class="mute">Dashed line: 85% target</span></div>
+<div class="card pad"><div class="bars" role="img" aria-label="Execution score for each week">${bars}</div><div class="barl" aria-hidden="true">${labs}</div></div></section>
+<section class="blk"><h2>Tactics by week</h2>
+<div class="card pad" style="gap:6px">${goals ? `<div class="mx hd" aria-hidden="true"><span></span>${labs}</div>${goals}` : '<p class="mute">No goals yet.</p>'}</div>
+<div class="legend"><span><i class="c d"></i>Done</span><span><i class="c m"></i>Missed</span><span><i class="c p"></i>Planned</span></div></section>
+${notes ? `<section class="blk"><h2>Review notes</h2><div class="card">${notes}</div></section>` : ''}`;
+}
+
+const views = { week: vWeek, cycle: vCycle, summary: vSummary, review: vReview, plan: vPlan };
+function route() { if (!S.cycle) return 'plan'; const h = location.hash.slice(1); return views[h] ? h : 'week'; }
+function render() {
+  const v = route();
+  app.innerHTML = (saveOk ? '' : '<p class="note">This browser is not saving changes. Keep a backup from the Cycle tab.</p>') + views[v]();
+  nav.hidden = !S.cycle;
+  nav.querySelectorAll('a').forEach((a) => { if (a.dataset.tab === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+}
+
+// ---------- dialogs ----------
+function openDlg(html) { dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); }
+function confirmDlg(title, msg, label, fn) {
+  ui.onYes = fn;
+  openDlg(`<div class="body"><h2>${title}</h2><p>${msg}</p><div class="btns"><button class="ghost" data-act="close">Cancel</button><button class="pri" data-act="yes">${label}</button></div></div>`);
+}
+function chips() { let h = ''; for (let w = 1; w <= 12; w++) h += `<button type="button" data-act="pick" data-week="${w}" aria-pressed="${ui.pick.has(w)}" aria-label="Week ${w}">${w}</button>`; return h; }
+function backupDlg(msg) {
+  const embedded = window.top !== window.self;
+  openDlg(`<div class="body"><h2>Backup and restore</h2><p class="mute">Your data lives only in this browser on this device. Save a backup now and then.</p>
+<div class="field"><label for="b-out">Backup</label><textarea id="b-out" rows="3" readonly>${esc(JSON.stringify(S))}</textarea></div>
+<div class="btns"><button class="ghost" data-act="copyBackup">Copy</button>${embedded ? '' : '<button class="ghost" data-act="dlBackup">Download file</button>'}</div>
+<p class="err" id="b-msg" role="status">${msg || ''}</p>
+<div class="field"><label for="b-in">Restore from a backup</label><textarea id="b-in" rows="3" placeholder="Paste backup text here"></textarea>
+<input type="file" id="b-file" accept="application/json,.json" data-in="file" aria-label="Choose a backup file"></div>
+<div class="btns"><button class="ghost" data-act="close">Close</button><button class="pri" data-act="restore">Restore</button></div></div>`);
+}
+
+// ---------- actions ----------
+const A = {
+  close() { dlg.close(); },
+  yes() { const fn = ui.onYes; ui.onYes = null; dlg.close(); if (fn) fn(); },
+  toggle(el) { const i = item(el.dataset.id); i.done = !i.done; commit(); },
+  stepWeek(el) { ui.w = clampW((ui.w || clampW(curWeek(S.cycle))) + Number(el.dataset.d)); render(); },
+  stepReview(el) { ui.rw = clampW((ui.rw || clampW(curWeek(S.cycle) - 1)) + Number(el.dataset.d)); render(); },
+  thisWeek() { ui.w = null; render(); },
+  goWeek(el) { ui.w = Number(el.dataset.week); location.hash = 'week'; },
+  addTactic(el) {
+    const g = S.cycle.goals.find((x) => x.id === el.dataset.goal), cw = clampW(curWeek(S.cycle));
+    ui.ctx = g.id; ui.pick = new Set();
+    if (el.dataset.week) ui.pick.add(Number(el.dataset.week)); else for (let w = cw; w <= 12; w++) ui.pick.add(w);
+    openDlg(`<form data-submit="saveTactic"><h2>Add tactic</h2><p class="mute">${esc(g.name)}</p>
+<div class="field"><label for="t-title">What will you do?</label><input type="text" id="t-title" maxlength="80" placeholder="e.g. Run 5 km" autocomplete="off"></div>
+<div class="row"><span class="lbl">In which weeks?</span><span><button type="button" class="link" data-act="pickAll">All</button><button type="button" class="link" data-act="pickNone">Clear</button></span></div>
+<div class="chips" id="t-chips">${chips()}</div><p class="err" id="t-err" role="alert"></p>
+<div class="btns"><button type="button" class="ghost" data-act="close">Cancel</button><button class="pri">Add</button></div></form>`);
+    $('#t-title').focus();
+  },
+  pick(el) { const w = Number(el.dataset.week); if (ui.pick.has(w)) ui.pick.delete(w); else ui.pick.add(w); el.setAttribute('aria-pressed', ui.pick.has(w)); },
+  pickAll() { for (let w = 1; w <= 12; w++) ui.pick.add(w); $('#t-chips').innerHTML = chips(); },
+  pickNone() { ui.pick.clear(); $('#t-chips').innerHTML = chips(); },
+  saveTactic() {
+    const title = $('#t-title').value.trim();
+    if (!title) { $('#t-err').textContent = 'Give the tactic a name.'; return; }
+    if (!ui.pick.size) { $('#t-err').textContent = 'Pick at least one week.'; return; }
+    const series = uid();
+    [...ui.pick].sort((a, b) => a - b).forEach((w) => S.cycle.items.push({ id: uid(), series, goalId: ui.ctx, title, week: w, done: false }));
+    dlg.close(); commit();
+  },
+  editItem(el) {
+    const i = item(el.dataset.id); ui.ctx = i.id;
+    openDlg(`<form data-submit="saveItem"><h2>Edit tactic</h2><p class="mute">Week ${i.week}</p>
+<div class="field"><label for="e-title">Tactic</label><input type="text" id="e-title" maxlength="80" value="${esc(i.title)}" autocomplete="off"></div>
+<div class="btns"><button type="button" class="link" data-act="delItem">Delete</button><button type="button" class="ghost" data-act="close">Cancel</button><button class="pri">Save</button></div></form>`);
+  },
+  saveItem() { const t = $('#e-title').value.trim(); if (t) item(ui.ctx).title = t; dlg.close(); commit(); },
+  delItem() { S.cycle.items = S.cycle.items.filter((i) => i.id !== ui.ctx); dlg.close(); commit(); },
+  move(el) { const i = item(el.dataset.id); const copy = { id: uid(), series: i.series, goalId: i.goalId, title: i.title, week: i.week + 1, done: false, from: i.week }; i.moved = copy.id; S.cycle.items.push(copy); commit(); },
+  drop(el) { item(el.dataset.id).dropped = true; commit(); },
+  undo(el) { const i = item(el.dataset.id); if (i.moved) { S.cycle.items = S.cycle.items.filter((x) => x.id !== i.moved || x.done); } delete i.moved; delete i.dropped; commit(); },
+  finishReview(el) { const w = Number(el.dataset.week), c = S.cycle; c.reviews[w] = Object.assign({}, c.reviews[w], { done: true }); save(); ui.rw = null; if (w < 12) { ui.w = w + 1; location.hash = 'week'; } else location.hash = 'cycle'; render(); },
+  createCycle() {
+    const v = $('#p-start').value; if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+    S.cycle = { id: uid(), start: v, goals: [], items: [], reviews: {} };
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+    save(); if (location.hash === '#plan') render(); else location.hash = 'plan';
+  },
+  addGoal() { const el = $('#g-new'), name = el.value.trim(); if (!name) { el.focus(); return; } S.cycle.goals.push({ id: uid(), name }); commit(); },
+  delGoal(el) {
+    const g = S.cycle.goals.find((x) => x.id === el.dataset.id);
+    confirmDlg('Delete this goal?', esc(g.name) + ' and all of its tactics will be removed.', 'Delete', () => { S.cycle.goals = S.cycle.goals.filter((x) => x.id !== g.id); S.cycle.items = S.cycle.items.filter((i) => i.goalId !== g.id); commit(); });
+  },
+  delSeries(el) {
+    const k = el.dataset.k;
+    confirmDlg('Delete this tactic?', 'It will be removed from every week where it is not done yet.', 'Delete', () => { S.cycle.items = S.cycle.items.filter((i) => (i.series || i.id) !== k || i.done); commit(); });
+  },
+  newCycle() {
+    confirmDlg('Start a new cycle?', 'This cycle moves to Past cycles and you set up a fresh 12 weeks.', 'Start new cycle', () => {
+      const c = S.cycle;
+      S.archive.unshift({ label: range(pd(c.start), addDays(pd(c.start), 83)) + ', ' + pd(c.start).getFullYear(), avg: avgScore(c), done: c.items.filter((i) => i.done).length, total: c.items.length, goals: c.goals.map((g) => g.name) });
+      S.cycle = null; ui.w = ui.rw = null; commit(); window.scrollTo(0, 0);
+    });
+  },
+  backup() { backupDlg(''); },
+  copyBackup() { const t = $('#b-out'); const ok = () => { $('#b-msg').textContent = 'Copied.'; }; const fail = () => { t.focus(); t.select(); $('#b-msg').textContent = 'Select the text above and copy it.'; }; try { navigator.clipboard.writeText(t.value).then(ok, fail); } catch (e) { fail(); } },
+  dlBackup() { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = '12-week-year-backup-' + iso(today()) + '.json'; a.click(); } catch (e) { $('#b-msg').textContent = 'Download is not available here. Use Copy.'; } },
+  restore() {
+    let s; try { s = JSON.parse($('#b-in').value); } catch (e) { s = null; }
+    if (!valid(s)) { $('#b-msg').textContent = 'That is not a valid backup.'; return; }
+    confirmDlg('Replace everything?', 'The backup will replace all data now in this app.', 'Restore', () => { S = norm(s); ui.w = ui.rw = null; commit(); });
+  }
+};
+const IN = {
+  note(el) { const c = S.cycle, w = Number(el.dataset.w); c.reviews[w] = Object.assign({}, c.reviews[w], { [el.dataset.k]: el.value }); save(); },
+  goalName(el) { const g = S.cycle.goals.find((x) => x.id === el.dataset.id), v = el.value.trim(); if (g && v) { g.name = v; save(); } },
+  start(el) { if (/^\d{4}-\d{2}-\d{2}$/.test(el.value)) { S.cycle.start = el.value; ui.w = ui.rw = null; save(); } },
+  file(el) { const f = el.files && el.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { $('#b-in').value = String(r.result); }; r.readAsText(f); }
+};
+document.addEventListener('click', (e) => { const el = e.target.closest('[data-act]'); if (el && !el.disabled && A[el.dataset.act]) A[el.dataset.act](el); });
+document.addEventListener('input', (e) => { const el = e.target.closest('[data-in]'); if (el && el.type !== 'file' && IN[el.dataset.in]) IN[el.dataset.in](el); });
+document.addEventListener('change', (e) => { const el = e.target.closest('[data-in="file"]'); if (el) IN.file(el); });
+document.addEventListener('submit', (e) => { e.preventDefault(); const k = e.target.dataset.submit; if (A[k]) A[k](e.target); });
+addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+render();
+try { if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window.self) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+</script>
+</body>
+</html>
