@@ -92,7 +92,10 @@ textarea{resize:vertical;display:block}
 .segc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--track);border-radius:14px;padding:4px}
 .segc button{height:44px;border:0;border-radius:10px;background:none;font-weight:600;color:var(--mute)}
 .segc button[aria-pressed=true]{background:var(--card);color:var(--ink)}
-.quote{font-size:16px;line-height:1.4;font-weight:500;text-wrap:balance}
+.quote{margin:0;background:var(--card);border-radius:18px;padding:20px 22px 18px;display:flex;flex-direction:column;gap:10px}
+.quote::before{content:'\201C';font:700 64px/1 Georgia,'Times New Roman',serif;color:var(--accent);height:30px}
+.quote blockquote{margin:0;font:500 22px/1.35 Georgia,'Times New Roman',serif;text-wrap:balance}
+.quote figcaption{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .err{color:var(--accent);font-size:13px;font-weight:600;min-height:18px}
 dialog{border:0;border-radius:18px;padding:20px;width:min(92vw,420px);background:var(--card);color:var(--ink)}
@@ -318,7 +321,7 @@ const LINES = [
 const lineOfDay = () => LINES[((dayDiff(new Date(2026, 0, 1), today()) % LINES.length) + LINES.length) % LINES.length];
 
 function vToday() {
-  const c = S.cycle, cw = curWeek(c), head = (eb) => `<div class="head"><div><div class="eyebrow">${eb}</div><h1>${TF.format(today())}</h1></div></div><p class="quote">${esc(lineOfDay())}</p>`;
+  const c = S.cycle, cw = curWeek(c), head = (eb) => `<div class="head"><div><div class="eyebrow">${eb}</div><h1>${TF.format(today())}</h1></div></div><figure class="quote"><blockquote>${esc(lineOfDay())}</blockquote><figcaption>— Fable</figcaption></figure>`;
   if (cw < 1 || cw > 12) {
     const msg = cw < 1 ? 'Your cycle starts ' + LF.format(pd(c.start)) + '. Use the Week tab to plan your first week.' : cw === 13 ? 'Review week: look back on the cycle and plan the next one.' : 'This cycle has ended. Start a new one from the Cycle tab.';
     return `${head('Today')}<p class="note">${msg}</p><a class="ghost wide" href="#${cw < 1 ? 'week' : 'cycle'}">${cw < 1 ? 'Plan week 1' : 'Open the cycle'}</a>`;
