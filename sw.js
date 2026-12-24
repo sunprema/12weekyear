@@ -1,6 +1,6 @@
 // Offline support: try the network first, fall back to the cached copy.
 // Bump CACHE when you change the app's files.
-const CACHE = '12wy-v2';
+const CACHE = '12wy-v3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
