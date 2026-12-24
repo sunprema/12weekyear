@@ -92,6 +92,7 @@ textarea{resize:vertical;display:block}
 .segc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--track);border-radius:14px;padding:4px}
 .segc button{height:44px;border:0;border-radius:10px;background:none;font-weight:600;color:var(--mute)}
 .segc button[aria-pressed=true]{background:var(--card);color:var(--ink)}
+.quote{font-size:16px;line-height:1.4;font-weight:500;text-wrap:balance}
 .btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .err{color:var(--accent);font-size:13px;font-weight:600;min-height:18px}
 dialog{border:0;border-radius:18px;padding:20px;width:min(92vw,420px);background:var(--card);color:var(--ink)}
@@ -280,8 +281,44 @@ ${hero(s, status)}${modeSw}${byDay ? days : goals}
 ${w !== clampW(cw) ? '<button class="ghost wide" data-act="thisWeek">Back to the current week</button>' : ''}`;
 }
 
+// Original one-liners, one per day in rotation.
+const LINES = [
+  'There is no someday in a 12 week year. There is this week.',
+  'You do not need a better plan. You need to do the one you have.',
+  'A week at 85% beats a perfect week you never start.',
+  'Urgency is a deadline you can see from here.',
+  'Score the week honestly. The number is information, not a verdict.',
+  'Today is one seventh of a month. Spend it on purpose.',
+  'Small actions, done on schedule, outrun big intentions.',
+  'The goal is set. The only open question is today.',
+  'You cannot control the result. You can control the next tactic.',
+  'Twelve weeks is long enough to change something and short enough to feel every day.',
+  'Do the tactic first. Feel like it later.',
+  'What you do this week is your strategy. Everything else is a wish.',
+  'A missed day is data. A missed week is a decision.',
+  'Protect the hours that move the goal. Let the rest fit around them.',
+  'Fewer goals, finished, beat many goals, started.',
+  'Consistency is not exciting. Its results are.',
+  'The plan worked yesterday on paper. Make it work today in practice.',
+  'Year-end energy is available right now. This is the year-end.',
+  'One checked box is proof you can check the next.',
+  'If it matters this cycle, it has a place in this week.',
+  'Discomfort today is cheaper than regret in week twelve.',
+  'Do not wait to be ready. Ready is built by doing.',
+  'The week you are tempted to skip is the one that counts most.',
+  'Measure the actions. The results will follow the actions.',
+  'An honest 60% teaches more than a pretend 100%.',
+  'Start with the tactic you least want to do.',
+  'You are always twelve weeks from somewhere different.',
+  'Momentum is just yesterday kept.',
+  'Decide once at planning time, then simply follow through.',
+  'Finish today so tomorrow starts clean.',
+  'A year is too far away to fear. Sunday is not.'
+];
+const lineOfDay = () => LINES[((dayDiff(new Date(2026, 0, 1), today()) % LINES.length) + LINES.length) % LINES.length];
+
 function vToday() {
-  const c = S.cycle, cw = curWeek(c), head = (eb) => `<div class="head"><div><div class="eyebrow">${eb}</div><h1>${TF.format(today())}</h1></div></div>`;
+  const c = S.cycle, cw = curWeek(c), head = (eb) => `<div class="head"><div><div class="eyebrow">${eb}</div><h1>${TF.format(today())}</h1></div></div><p class="quote">${esc(lineOfDay())}</p>`;
   if (cw < 1 || cw > 12) {
     const msg = cw < 1 ? 'Your cycle starts ' + LF.format(pd(c.start)) + '. Use the Week tab to plan your first week.' : cw === 13 ? 'Review week: look back on the cycle and plan the next one.' : 'This cycle has ended. Start a new one from the Cycle tab.';
     return `${head('Today')}<p class="note">${msg}</p><a class="ghost wide" href="#${cw < 1 ? 'week' : 'cycle'}">${cw < 1 ? 'Plan week 1' : 'Open the cycle'}</a>`;
